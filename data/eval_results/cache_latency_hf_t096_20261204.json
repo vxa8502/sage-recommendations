@@ -1,0 +1,113 @@
+{
+ "url": "https://vxa8502-sage.hf.space",
+ "n": 100,
+ "threshold": 0.96,
+ "cache_stats_before": {
+  "size": 0,
+  "max_entries": 1000,
+  "exact_hits": 0,
+  "semantic_hits": 0,
+  "misses": 0,
+  "evictions": 0,
+  "hit_rate": 0.0,
+  "ttl_seconds": 3600.0,
+  "similarity_threshold": 0.96,
+  "avg_semantic_similarity": 0.0
+ },
+ "cache_stats_after": {
+  "size": 100,
+  "max_entries": 1000,
+  "exact_hits": 100,
+  "semantic_hits": 100,
+  "misses": 100,
+  "evictions": 0,
+  "hit_rate": 0.6667,
+  "ttl_seconds": 3600.0,
+  "similarity_threshold": 0.96,
+  "avg_semantic_similarity": 0.9756
+ },
+ "phases": {
+  "miss": {
+   "status_counts": {
+    "200": 100
+   },
+   "cache_results": {
+    "miss": 100
+   },
+   "n_expected_and_200": 100,
+   "server_ms": {
+    "min": 314.8,
+    "max": 4718.9,
+    "mean": 2731.0,
+    "p50": 2800.9,
+    "p95": 4187.2,
+    "p99": 4351.5,
+    "stdev": 906.2
+   },
+   "client_ms": {
+    "min": 372.3,
+    "max": 4792.9,
+    "mean": 2822.4,
+    "p50": 2906.1,
+    "p95": 4300.8,
+    "p99": 4468.5,
+    "stdev": 906.5
+   }
+  },
+  "exact": {
+   "status_counts": {
+    "200": 100
+   },
+   "cache_results": {
+    "exact": 100
+   },
+   "n_expected_and_200": 100,
+   "server_ms": {
+    "min": 18.7,
+    "max": 52.6,
+    "mean": 30.1,
+    "p50": 29.1,
+    "p95": 41.5,
+    "p99": 46.4,
+    "stdev": 6.4
+   },
+   "client_ms": {
+    "min": 71.7,
+    "max": 261.5,
+    "mean": 89.0,
+    "p50": 85.5,
+    "p95": 103.2,
+    "p99": 183.5,
+    "stdev": 21.5
+   }
+  },
+  "semantic": {
+   "status_counts": {
+    "200": 100
+   },
+   "cache_results": {
+    "semantic": 100
+   },
+   "n_expected_and_200": 100,
+   "server_ms": {
+    "min": 17.4,
+    "max": 57.2,
+    "mean": 28.2,
+    "p50": 25.9,
+    "p95": 42.6,
+    "p99": 52.9,
+    "stdev": 8.2
+   },
+   "client_ms": {
+    "min": 69.6,
+    "max": 118.3,
+    "mean": 84.7,
+    "p50": 82.2,
+    "p95": 109.4,
+    "p99": 116.7,
+    "stdev": 10.7
+   },
+   "served_differs_from_own_retrieval": "81/100"
+  }
+ }
+}
