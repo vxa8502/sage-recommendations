@@ -42,8 +42,8 @@ Formal evaluation over 423,165 Qdrant points (Amazon Electronics reviews), 227 E
 | Recall@10 | 0.209 | — |
 | Claim-level HHEM | 0.939 avg · 97.4% pass | Primary faithfulness instrument; threshold 0.5; 120/120 cases |
 | RAGAS faithfulness | 0.759 ± 0.364 | Canonical n=120; secondary diagnostic |
-| Cache-hit P99 latency (server) | 53 ms semantic · 46 ms exact | Meets < 500 ms target ✓; HF Space, n=100 per phase |
-| Full-pipeline P99 latency (server) | 4,352 ms | Cache miss with explanation; p50 2,801 ms; same run |
+| Cache-hit P99 latency (server) | 53 ms semantic · 46 ms exact | HF Space, n=100 per phase |
+| Full-pipeline P99 latency (server) | 4,352 ms | Misses < 500 ms target ✗; cache miss with explanation; p50 2,801 ms; same run |
 | Refusal rate | ~10% | Low-evidence queries; by design |
 
 **Faithfulness:** HHEM is the primary instrument — it runs on every query at serving time (same 0.5 threshold as the runtime gate), covers all 120 cases, and is deterministic. RAGAS is secondary and diagnostic: the 0.759 canonical score reflects retrieval noise (queries where the top chunk describes a competing product), not generation fabrication.
