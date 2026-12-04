@@ -16,7 +16,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from sage.api.middleware import LatencyMiddleware
-from sage.api.routes import router, _build_cache_key
+from sage.api.routes import router, _build_cache_key, _build_cache_scope
 from sage.config import EMBEDDING_DIM
 from sage.core.models import ProductScore
 from sage.services.cache import SemanticCache
@@ -201,6 +201,34 @@ class TestCacheIntegration:
         cached2, _ = cache.get(key2, embedding)
         assert cached1["rating_filter"] == 4.0
         assert cached2["rating_filter"] == 3.5
+
+    def test_semantic_lookup_does_not_cross_scopes(self):
+        cache = SemanticCache(max_entries=100, ttl_seconds=3600)
+        embedding = np.random.rand(EMBEDDING_DIM).astype(np.float32)
+
+        # Only the k=10 / rating=4.0 variant is cached; identical embedding.
+        key = _build_cache_key("headphones", k=10, explain=True, min_rating=4.0)
+        scope = _build_cache_scope(k=10, explain=True, min_rating=4.0)
+        cache.put(key, embedding, {"k": 10}, scope=scope)
+
+        for k, rating in [(3, 4.0), (10, 1.0)]:
+            other_key = _build_cache_key(
+                "headphones", k=k, explain=True, min_rating=rating
+            )
+            other_scope = _build_cache_scope(k=k, explain=True, min_rating=rating)
+            cached, hit_type = cache.get(other_key, embedding, scope=other_scope)
+            assert cached is None
+            assert hit_type == "miss"
+
+    def test_semantic_lookup_matches_within_scope(self):
+        cache = SemanticCache(max_entries=100, ttl_seconds=3600)
+        embedding = np.random.rand(EMBEDDING_DIM).astype(np.float32)
+        scope = _build_cache_scope(k=3, explain=True, min_rating=4.0)
+        cache.put("headphones", embedding, {"k": 3}, scope=scope)
+
+        cached, hit_type = cache.get("best headphones", embedding, scope=scope)
+        assert cached == {"k": 3}
+        assert hit_type == "semantic"
 
 
 def _run_threads(target, num_threads: int) -> list:

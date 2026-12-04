@@ -867,11 +867,10 @@ class TestCacheHitPath:
         mock_explainer_with_result,
         mock_detector_with_result,
     ):
-        """Same query with different k parameter should not get exact cache hit.
+        """Same query with different k must miss both cache layers.
 
-        Note: The semantic cache (L2) matches on embedding similarity alone,
-        so identical query text with different k values will get a semantic hit.
-        This test verifies L1 (exact) correctly differentiates by cache key.
+        The embeddings are identical, so L2 must rely on the cache scope to
+        avoid serving the k=5 request the cached k=3 response.
         """
         mock_get_candidates.return_value = [sample_product]
 
@@ -884,14 +883,17 @@ class TestCacheHitPath:
 
         with TestClient(app) as c:
             c.post("/recommend", json={"query": "headphones", "k": 3, "explain": True})
-            c.post("/recommend", json={"query": "headphones", "k": 5, "explain": True})
+            resp = c.post(
+                "/recommend", json={"query": "headphones", "k": 5, "explain": True}
+            )
 
+            assert resp.headers["x-cache-result"] == "miss"
+            assert resp.json()["requested_count"] == 5
             stats = cache.stats()
-            # L1 (exact) should not hit - different k means different cache key
             assert stats.exact_hits == 0
-            # L2 (semantic) hits because embeddings are identical for same text
-            assert stats.misses == 1
-            assert stats.semantic_hits == 1
+            assert stats.semantic_hits == 0
+            assert stats.misses == 2
+            assert mock_get_candidates.call_count == 2
 
     @patch("sage.api.routes.get_candidates")
     def test_explain_false_does_not_use_cache(

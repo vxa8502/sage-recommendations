@@ -1,0 +1,113 @@
+{
+ "url": "http://localhost:8765",
+ "n": 100,
+ "threshold": 0.96,
+ "cache_stats_before": {
+  "size": 0,
+  "max_entries": 1000,
+  "exact_hits": 0,
+  "semantic_hits": 0,
+  "misses": 0,
+  "evictions": 0,
+  "hit_rate": 0.0,
+  "ttl_seconds": 3600.0,
+  "similarity_threshold": 0.96,
+  "avg_semantic_similarity": 0.0
+ },
+ "cache_stats_after": {
+  "size": 100,
+  "max_entries": 1000,
+  "exact_hits": 100,
+  "semantic_hits": 100,
+  "misses": 100,
+  "evictions": 0,
+  "hit_rate": 0.6667,
+  "ttl_seconds": 3600.0,
+  "similarity_threshold": 0.96,
+  "avg_semantic_similarity": 0.9756
+ },
+ "phases": {
+  "miss": {
+   "status_counts": {
+    "200": 100
+   },
+   "cache_results": {
+    "miss": 100
+   },
+   "n_expected_and_200": 100,
+   "server_ms": {
+    "min": 325.0,
+    "max": 3942.1,
+    "mean": 2462.8,
+    "p50": 2586.7,
+    "p95": 3527.3,
+    "p99": 3891.4,
+    "stdev": 681.0
+   },
+   "client_ms": {
+    "min": 327.4,
+    "max": 3944.2,
+    "mean": 2465.5,
+    "p50": 2589.4,
+    "p95": 3529.9,
+    "p99": 3893.8,
+    "stdev": 681.3
+   }
+  },
+  "exact": {
+   "status_counts": {
+    "200": 100
+   },
+   "cache_results": {
+    "exact": 100
+   },
+   "n_expected_and_200": 100,
+   "server_ms": {
+    "min": 12.2,
+    "max": 70.6,
+    "mean": 15.8,
+    "p50": 14.5,
+    "p95": 18.8,
+    "p99": 42.7,
+    "stdev": 6.6
+   },
+   "client_ms": {
+    "min": 13.0,
+    "max": 71.4,
+    "mean": 16.7,
+    "p50": 15.2,
+    "p95": 19.7,
+    "p99": 44.5,
+    "stdev": 6.7
+   }
+  },
+  "semantic": {
+   "status_counts": {
+    "200": 100
+   },
+   "cache_results": {
+    "semantic": 100
+   },
+   "n_expected_and_200": 100,
+   "server_ms": {
+    "min": 11.6,
+    "max": 19.4,
+    "mean": 14.7,
+    "p50": 14.7,
+    "p95": 16.7,
+    "p99": 17.0,
+    "stdev": 1.3
+   },
+   "client_ms": {
+    "min": 12.3,
+    "max": 20.5,
+    "mean": 15.6,
+    "p50": 15.5,
+    "p95": 17.9,
+    "p99": 18.6,
+    "stdev": 1.4
+   },
+   "served_differs_from_own_retrieval": "81/100"
+  }
+ }
+}

@@ -87,14 +87,19 @@ def _build_evidence_list(result: ExplanationResult) -> list[dict]:
     return result.to_evidence_dicts()
 
 
-def _build_cache_key(query: str, k: int, explain: bool, min_rating: float) -> str:
-    """Build a cache key that includes all request parameters.
+def _build_cache_scope(k: int, explain: bool, min_rating: float) -> str:
+    """Build the cache scope: the request parameters that change the result.
 
-    This prevents returning cached results for different request parameters.
-    For example, a query with k=3 should not return cached results from k=5.
+    Semantic lookups only match within a scope, so a query with k=3 never
+    returns a cached k=5 result even though the query embeddings are identical.
     """
+    return f"k={k}:explain={explain}:rating={min_rating:.1f}"
+
+
+def _build_cache_key(query: str, k: int, explain: bool, min_rating: float) -> str:
+    """Build an exact-match cache key that includes all request parameters."""
     normalized_query = normalize_text(query)
-    return f"{normalized_query}:k={k}:explain={explain}:rating={min_rating:.1f}"
+    return f"{normalized_query}:{_build_cache_scope(k, explain, min_rating)}"
 
 
 def _build_policy_response(
@@ -116,13 +121,14 @@ def _check_cache(
     cache,
     cache_key: str,
     query_embedding: np.ndarray,
+    scope: str,
 ) -> tuple[dict | None, str]:
     """Check cache for existing result and record metrics.
 
     Returns a tuple of ``(cached_result, hit_type)`` where ``hit_type`` is
     ``exact``, ``semantic``, or ``miss``.
     """
-    cached, hit_type = cache.get(cache_key, query_embedding)
+    cached, hit_type = cache.get(cache_key, query_embedding, scope=scope)
     _routes_pkg.record_cache_event(f"hit_{hit_type}" if hit_type != "miss" else "miss")
     return cached, hit_type
 
@@ -246,13 +252,14 @@ def _sync_recommend(
     explain = body.explain
     min_rating = _get_min_rating(body)
     cache_key = _build_cache_key(q, body.k, explain, min_rating)
+    cache_scope = _build_cache_scope(body.k, explain, min_rating)
     cache = app.state.cache
 
     # Check cache before any heavy work (explain path only).
     # Embedding computed here is reused for candidate retrieval.
     if explain:
         query_embedding = app.state.embedder.embed_single_query(q)
-        cached, hit_type = _check_cache(cache, cache_key, query_embedding)
+        cached, hit_type = _check_cache(cache, cache_key, query_embedding, cache_scope)
         metadata["cache_result"] = hit_type
         if cached is not None:
             return cached
@@ -295,7 +302,7 @@ def _sync_recommend(
 
     # Store in cache (explain path only)
     if explain:
-        cache.put(cache_key, query_embedding, result)
+        cache.put(cache_key, query_embedding, result, scope=cache_scope)
 
     return result
 

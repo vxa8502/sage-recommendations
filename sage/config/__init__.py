@@ -136,7 +136,7 @@ FAITHFULNESS_LOW_THRESHOLD = 0.4
 # Semantic Cache
 # ---------------------------------------------------------------------------
 
-CACHE_SIMILARITY_THRESHOLD = float(os.getenv("CACHE_SIMILARITY_THRESHOLD", "0.92"))
+CACHE_SIMILARITY_THRESHOLD = float(os.getenv("CACHE_SIMILARITY_THRESHOLD", "0.96"))
 CACHE_MAX_ENTRIES = int(os.getenv("CACHE_MAX_ENTRIES", "1000"))
 CACHE_TTL_SECONDS = float(os.getenv("CACHE_TTL_SECONDS", "3600"))
 

@@ -1,0 +1,113 @@
+{
+ "url": "https://vxa8502-sage.hf.space",
+ "n": 100,
+ "threshold": 0.92,
+ "cache_stats_before": {
+  "size": 0,
+  "max_entries": 1000,
+  "exact_hits": 0,
+  "semantic_hits": 0,
+  "misses": 0,
+  "evictions": 0,
+  "hit_rate": 0.0,
+  "ttl_seconds": 3600.0,
+  "similarity_threshold": 0.92,
+  "avg_semantic_similarity": 0.0
+ },
+ "cache_stats_after": {
+  "size": 100,
+  "max_entries": 1000,
+  "exact_hits": 100,
+  "semantic_hits": 100,
+  "misses": 100,
+  "evictions": 0,
+  "hit_rate": 0.6667,
+  "ttl_seconds": 3600.0,
+  "similarity_threshold": 0.92,
+  "avg_semantic_similarity": 0.956
+ },
+ "phases": {
+  "miss": {
+   "status_counts": {
+    "200": 100
+   },
+   "cache_results": {
+    "miss": 100
+   },
+   "n_expected_and_200": 100,
+   "server_ms": {
+    "min": 248.9,
+    "max": 5090.2,
+    "mean": 2674.5,
+    "p50": 2738.9,
+    "p95": 3829.0,
+    "p99": 4646.0,
+    "stdev": 802.6
+   },
+   "client_ms": {
+    "min": 302.6,
+    "max": 5154.0,
+    "mean": 2759.9,
+    "p50": 2795.1,
+    "p95": 3905.1,
+    "p99": 4702.3,
+    "stdev": 804.9
+   }
+  },
+  "exact": {
+   "status_counts": {
+    "200": 100
+   },
+   "cache_results": {
+    "exact": 100
+   },
+   "n_expected_and_200": 100,
+   "server_ms": {
+    "min": 16.1,
+    "max": 40.9,
+    "mean": 21.3,
+    "p50": 19.3,
+    "p95": 29.4,
+    "p99": 37.5,
+    "stdev": 4.6
+   },
+   "client_ms": {
+    "min": 66.4,
+    "max": 296.3,
+    "mean": 78.4,
+    "p50": 74.5,
+    "p95": 87.3,
+    "p99": 118.2,
+    "stdev": 23.1
+   }
+  },
+  "semantic": {
+   "status_counts": {
+    "200": 100
+   },
+   "cache_results": {
+    "semantic": 100
+   },
+   "n_expected_and_200": 100,
+   "server_ms": {
+    "min": 16.6,
+    "max": 36.4,
+    "mean": 21.3,
+    "p50": 19.5,
+    "p95": 31.1,
+    "p99": 35.6,
+    "stdev": 4.4
+   },
+   "client_ms": {
+    "min": 68.3,
+    "max": 105.6,
+    "mean": 76.3,
+    "p50": 74.6,
+    "p95": 89.3,
+    "p99": 94.5,
+    "stdev": 6.3
+   },
+   "served_differs_from_own_retrieval": "93/100"
+  }
+ }
+}

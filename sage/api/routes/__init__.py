@@ -24,6 +24,7 @@ from ._cache import router as _cache_router
 from ._health import router as _health_router
 from ._recommend import (  # noqa: F401
     _build_cache_key,
+    _build_cache_scope,
     _fetch_products,
     router as _recommend_router,
 )

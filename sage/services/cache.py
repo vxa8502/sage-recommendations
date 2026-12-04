@@ -42,13 +42,21 @@ TTL Policy (unified at 1 hour):
     3. Simpler cache invalidation (one knob to tune)
     4. In production, we'd tie TTL to data refresh cadence
 
-Similarity Threshold (0.92):
-    Chosen based on empirical testing:
-    - 0.85: Too permissive, returns irrelevant cached results
-    - 0.90: Some false positives on short queries
-    - 0.92: Good balance — catches "headphones" ≈ "best headphones"
-    - 0.95: Too strict, misses obvious paraphrases
+Similarity Threshold (0.96):
+    Measured by scripts/cache_false_hits.py (4,779 bank queries, each served
+    its nearest other query, scored against ESCI relevance labels):
+    - 0.92: served results lose relevant top-3 hits vs. the query's own
+      retrieval (16.7% -> 14.1%, McNemar p < 0.001)
+    - 0.96: no detectable loss
+    e5-small-v2 similarities are compressed (median random pair ~0.77), so
+    thresholds that look strict still match queries with different intent,
+    e.g. "logitech g303" ≈ "logitech g933".
     The threshold is configurable via CACHE_SIMILARITY_THRESHOLD env var.
+
+Scope:
+    Entries carry a scope (the request parameters that change the result).
+    L2 only matches entries in the same scope, so a k=3 request never
+    receives a cached k=10 response for the same query text.
 """
 
 import copy
@@ -84,6 +92,7 @@ class _CacheEntry:
     created_at: float
     last_accessed: float
     hit_count: int = 0
+    scope: str = ""
 
 
 # ---------------------------------------------------------------------------
@@ -164,6 +173,7 @@ class SemanticCache:
         self,
         query: str,
         query_embedding: np.ndarray | None = None,
+        scope: str = "",
     ) -> tuple[dict | None, str]:
         """Look up a cached result.
 
@@ -171,6 +181,7 @@ class SemanticCache:
             query: The user query.
             query_embedding: Pre-computed embedding for semantic matching.
                 If None, only exact match is attempted.
+            scope: Semantic matches are restricted to entries with this scope.
 
         Returns:
             Tuple of (cached_result, hit_type) where hit_type is "exact",
@@ -197,7 +208,7 @@ class SemanticCache:
 
             # L2: semantic similarity
             if query_embedding is not None and self._entries:
-                best_entry, best_sim = self._find_semantic_match(query_embedding)
+                best_entry, best_sim = self._find_semantic_match(query_embedding, scope)
                 if best_entry is not None and best_sim >= self._threshold:
                     best_entry.last_accessed = now
                     best_entry.hit_count += 1
@@ -217,13 +228,20 @@ class SemanticCache:
             )
             return None, "miss"
 
-    def put(self, query: str, query_embedding: np.ndarray, result: dict) -> None:
+    def put(
+        self,
+        query: str,
+        query_embedding: np.ndarray,
+        result: dict,
+        scope: str = "",
+    ) -> None:
         """Store a result in the cache.
 
         Args:
             query: The user query.
             query_embedding: The query embedding vector.
             result: The serializable result to cache.
+            scope: Scope the entry is matched within for semantic lookups.
         """
         key = normalize_text(query)
         now = time.monotonic()
@@ -236,6 +254,7 @@ class SemanticCache:
                 existing.result = copy.deepcopy(result)
                 existing.embedding = query_embedding
                 existing.last_accessed = now
+                existing.scope = scope
                 return
 
             # Evict if at capacity (LRU)
@@ -248,6 +267,7 @@ class SemanticCache:
                 result=copy.deepcopy(result),
                 created_at=now,
                 last_accessed=now,
+                scope=scope,
             )
             self._exact[key] = entry
             self._entries.append(entry)
@@ -292,17 +312,21 @@ class SemanticCache:
     def _find_semantic_match(
         self,
         query_embedding: np.ndarray,
-    ) -> tuple[_CacheEntry, float]:
-        """Find the best semantic match among cached entries.
+        scope: str,
+    ) -> tuple[_CacheEntry | None, float]:
+        """Find the best semantic match among cached entries in the same scope.
 
-        Must be called while holding self._lock and with len(self._entries) > 0.
+        Must be called while holding self._lock.
         """
-        cached_embeddings = np.array([e.embedding for e in self._entries])
+        candidates = [e for e in self._entries if e.scope == scope]
+        if not candidates:
+            return None, 0.0
+        cached_embeddings = np.array([e.embedding for e in candidates])
         query_norm = normalize_vectors(query_embedding)
         cached_normed = normalize_vectors(cached_embeddings)
         similarities = cached_normed @ query_norm
         best_idx = int(np.argmax(similarities))
-        return self._entries[best_idx], float(similarities[best_idx])
+        return candidates[best_idx], float(similarities[best_idx])
 
     def _remove_entry(self, entry: _CacheEntry) -> None:
         """Remove an entry from both indexes. Must be called while holding self._lock.
