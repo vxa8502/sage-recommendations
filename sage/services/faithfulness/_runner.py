@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 from datetime import datetime
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import numpy as np
 
 from sage.config import (
     FAITHFULNESS_TARGET,
+    HALLUCINATION_THRESHOLD,
     MAX_EVIDENCE,
     RESULTS_DIR,
     get_logger,
@@ -691,3 +693,289 @@ Write a brief 2-3 sentence recommendation. You may make reasonable assumptions a
         logger.info("Saved: %s", ts_file)
     else:
         logger.warning("Not enough samples for comparison")
+
+
+def _mcnemar_exact(pairs: list[tuple[bool, bool]]) -> dict[str, object]:
+    """Exact two-sided McNemar test on paired binary pass/fail outcomes.
+
+    b = pairs where the "with" arm passed and "without" failed; c = the
+    reverse. Concordant pairs (both pass or both fail) are uninformative
+    about the effect of the lever and are excluded, per McNemar's test.
+    Computed via the exact binomial tail, so no scipy dependency is needed.
+    """
+    b = sum(1 for with_pass, without_pass in pairs if with_pass and not without_pass)
+    c = sum(1 for with_pass, without_pass in pairs if not with_pass and without_pass)
+    n = b + c
+    if n == 0:
+        return {
+            "b_with_only_pass": b,
+            "c_without_only_pass": c,
+            "n_discordant": 0,
+            "p_value": 1.0,
+        }
+
+    k = min(b, c)
+    tail = sum(math.comb(n, i) for i in range(0, k + 1)) * (0.5**n)
+    p_value = min(1.0, 2 * tail)
+    return {
+        "b_with_only_pass": b,
+        "c_without_only_pass": c,
+        "n_discordant": n,
+        "p_value": p_value,
+    }
+
+
+def run_citation_ablation(
+    *,
+    cases_path: str | Path = FAITHFULNESS_CASES_PATH,
+    n_samples: int | None = None,
+    run_ragas: bool = False,
+    ragas_samples: int | None = DEFAULT_RAGAS_SAMPLES,
+) -> dict[str, object] | None:
+    """Measure the accuracy lift from requiring citations vs. not.
+
+    Paired design: each frozen case is explained twice through the
+    production `Explainer` — once with the citation-required prompt
+    (`require_citations=True`, the runtime default) and once with the
+    citation instruction dropped (`require_citations=False`) — holding
+    evidence, retrieval, and gating fixed. Citations are therefore the only
+    lever that changes between arms (see `build_explanation_prompt`).
+
+    Primary metric is the claim-level HHEM pass-rate delta, matching the
+    project's primary faithfulness instrument. Quote-verification rate and
+    full-explanation HHEM are reported as secondary/reference metrics, same
+    as `run_evaluation`. An exact McNemar test on paired per-case pass/fail
+    is reported alongside the aggregate delta — this project's evaluation
+    conventions don't otherwise specify a significance test, so treat it as
+    a new addition, not an established convention.
+
+    This experiment doubles the LLM calls of a normal faithfulness run
+    (two explanations per case instead of one) — pass a small `n_samples`
+    for a dev-lane check before running the full frozen set.
+    """
+    from sage.core import extract_quotes
+    from sage.services import get_explanation_services
+    from sage.services.faithfulness._metrics import compute_multi_metric_faithfulness
+
+    log_banner(logger, "CITATION ABLATION")
+    logger.info("Comparing claim-level HHEM WITH vs WITHOUT citation requirement")
+
+    all_cases = load_faithfulness_cases(path=cases_path, require_nonempty=True)
+    cases, evaluation_scope = _select_case_scope(all_cases, requested_samples=n_samples)
+
+    explainer, detector = get_explanation_services()
+
+    with_items: list[tuple[list[str], str]] = []
+    without_items: list[tuple[list[str], str]] = []
+    paired_cases: list[dict[str, object]] = []
+    evaluated_cases = []
+
+    for index, case in enumerate(cases, 1):
+        logger.info('[%d/%d] "%s"', index, len(cases), case.query)
+        product = case.to_product_score()
+        try:
+            with_result = explainer.generate_explanation(
+                case.query,
+                product,
+                max_evidence=MAX_EVIDENCE,
+                require_citations=True,
+            )
+            without_result = explainer.generate_explanation(
+                case.query,
+                product,
+                max_evidence=MAX_EVIDENCE,
+                require_citations=False,
+            )
+        except Exception:
+            logger.exception("  Error generating paired explanations")
+            continue
+
+        with_items.append((with_result.evidence_texts, with_result.explanation))
+        without_items.append(
+            (without_result.evidence_texts, without_result.explanation)
+        )
+        evaluated_cases.append(case)
+        paired_cases.append(
+            {
+                "case_id": case.case_id,
+                "query": case.query,
+                "product_id": case.product_id,
+                "with_citations": with_result.explanation,
+                "without_citations": without_result.explanation,
+            }
+        )
+
+    if not with_items:
+        logger.warning("No paired explanations generated")
+        return None
+
+    log_section(logger, "SCORING — WITH CITATIONS")
+    with_report = compute_multi_metric_faithfulness(with_items)
+    logger.info(
+        "Claim-level HHEM: %.3f avg, %.1f%% pass rate",
+        with_report.claim_level_avg_score,
+        with_report.claim_level_pass_rate * 100,
+    )
+
+    log_section(logger, "SCORING — WITHOUT CITATIONS")
+    without_report = compute_multi_metric_faithfulness(without_items)
+    logger.info(
+        "Claim-level HHEM: %.3f avg, %.1f%% pass rate",
+        without_report.claim_level_avg_score,
+        without_report.claim_level_pass_rate * 100,
+    )
+
+    log_section(logger, "PAIRED SIGNIFICANCE (claim-level)")
+    paired_pass: list[tuple[bool, bool]] = []
+    for (with_evidence, with_expl), (without_evidence, without_expl) in zip(
+        with_items, without_items, strict=True
+    ):
+        with_quotes = extract_quotes(with_expl)
+        without_quotes = extract_quotes(without_expl)
+        if not with_quotes or not without_quotes:
+            continue
+        with_scores = [
+            r.score for r in detector.check_claims(with_evidence, with_quotes)
+        ]
+        without_scores = [
+            r.score for r in detector.check_claims(without_evidence, without_quotes)
+        ]
+        paired_pass.append(
+            (
+                all(s >= HALLUCINATION_THRESHOLD for s in with_scores),
+                all(s >= HALLUCINATION_THRESHOLD for s in without_scores),
+            )
+        )
+
+    mcnemar = _mcnemar_exact(paired_pass)
+    logger.info(
+        "Paired cases usable for test: %d/%d (both arms produced a quote)",
+        len(paired_pass),
+        len(with_items),
+    )
+    logger.info(
+        "McNemar exact test: b(with-only pass)=%d, c(without-only pass)=%d, p=%.4f",
+        mcnemar["b_with_only_pass"],
+        mcnemar["c_without_only_pass"],
+        mcnemar["p_value"],
+    )
+
+    claim_level_lift_pp = (
+        with_report.claim_level_pass_rate - without_report.claim_level_pass_rate
+    ) * 100
+    quote_verification_lift_pp = (
+        with_report.quote_verification_rate - without_report.quote_verification_rate
+    ) * 100
+    full_explanation_lift_pp = (
+        with_report.full_explanation_pass_rate
+        - without_report.full_explanation_pass_rate
+    ) * 100
+
+    logger.info("Claim-level pass-rate lift:      %+.1f pp", claim_level_lift_pp)
+    logger.info("Quote-verification rate lift:    %+.1f pp", quote_verification_lift_pp)
+    logger.info(
+        "Full-explanation pass-rate lift: %+.1f pp (reference only)",
+        full_explanation_lift_pp,
+    )
+
+    ragas_deltas = None
+    ragas_scope = {"enabled": run_ragas}
+    if run_ragas:
+        log_section(logger, "RAGAS (secondary, both arms)")
+        try:
+            from sage.services.faithfulness._evaluator import FaithfulnessEvaluator
+
+            ragas_cases, ragas_scope = _select_case_scope(
+                evaluated_cases, requested_samples=ragas_samples
+            )
+            ragas_scope["enabled"] = True
+            ragas_case_ids = {case.case_id for case in ragas_cases}
+            indices = [
+                i
+                for i, case in enumerate(evaluated_cases)
+                if case.case_id in ragas_case_ids
+            ]
+
+            evaluator = FaithfulnessEvaluator()
+
+            async def _score_arm(items: list[tuple[list[str], str]]) -> list[float]:
+                scores = []
+                for i in indices:
+                    evidence_texts, explanation = items[i]
+                    result = await evaluator.evaluate_single_async(
+                        evaluated_cases[i].query, explanation, evidence_texts
+                    )
+                    scores.append(result.score)
+                return scores
+
+            with_ragas_scores = asyncio.run(_score_arm(with_items))
+            without_ragas_scores = asyncio.run(_score_arm(without_items))
+            ragas_deltas = {
+                "n_samples": len(indices),
+                "with_citations_mean": float(np.mean(with_ragas_scores)),
+                "without_citations_mean": float(np.mean(without_ragas_scores)),
+                "delta": float(
+                    np.mean(with_ragas_scores) - np.mean(without_ragas_scores)
+                ),
+            }
+            logger.info(
+                "RAGAS faithfulness: with=%.3f without=%.3f delta=%+.3f (n=%d)",
+                ragas_deltas["with_citations_mean"],
+                ragas_deltas["without_citations_mean"],
+                ragas_deltas["delta"],
+                ragas_deltas["n_samples"],
+            )
+        except Exception:
+            logger.exception("RAGAS ablation scoring failed")
+
+    timestamp = datetime.now()
+    results: dict[str, object] = {
+        "timestamp": timestamp.isoformat(),
+        "experiment": "citation_ablation",
+        "methodology": {
+            "design": "paired — same frozen case, same evidence/retrieval/gate, "
+            "citation instruction toggled via require_citations",
+            "lever": "presence of the '[review_ID]' citation instruction in "
+            "the explanation prompt (see build_explanation_prompt)",
+            "primary_metric": "claim_level_pass_rate (HHEM, threshold "
+            f"{HALLUCINATION_THRESHOLD})",
+            "significance_test": "exact McNemar (two-sided), paired per-case "
+            "claim-level pass/fail",
+            "note": "claim_level_pass_rate and its lift are per quote, pooled "
+            "over all quotes; the McNemar test is per explanation (every quote "
+            "passes), over pairs where both arms produced a quote. The two "
+            "measure different units.",
+        },
+        "n_samples": len(with_items),
+        "requested_samples": _sample_limit_label(n_samples),
+        "evaluation_scope": evaluation_scope,
+        "with_citations": {
+            "claim_level_pass_rate": with_report.claim_level_pass_rate,
+            "claim_level_avg_score": with_report.claim_level_avg_score,
+            "quote_verification_rate": with_report.quote_verification_rate,
+            "full_explanation_pass_rate": with_report.full_explanation_pass_rate,
+            "full_explanation_avg_score": with_report.full_explanation_avg_score,
+        },
+        "without_citations": {
+            "claim_level_pass_rate": without_report.claim_level_pass_rate,
+            "claim_level_avg_score": without_report.claim_level_avg_score,
+            "quote_verification_rate": without_report.quote_verification_rate,
+            "full_explanation_pass_rate": without_report.full_explanation_pass_rate,
+            "full_explanation_avg_score": without_report.full_explanation_avg_score,
+        },
+        "lift_pp": {
+            "claim_level_pass_rate": claim_level_lift_pp,
+            "quote_verification_rate": quote_verification_lift_pp,
+            "full_explanation_pass_rate_reference_only": full_explanation_lift_pp,
+        },
+        "mcnemar_exact_test": mcnemar,
+        "paired_cases": paired_cases,
+        "ragas_scope": ragas_scope,
+    }
+    if ragas_deltas is not None:
+        results["ragas"] = ragas_deltas
+
+    ts_file = save_results(results, "citation_ablation")
+    logger.info("Saved: %s", ts_file)
+
+    return results

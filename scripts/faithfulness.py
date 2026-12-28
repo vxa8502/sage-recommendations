@@ -118,6 +118,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             "(not part of default evaluation reporting)"
         ),
     )
+    parser.add_argument(
+        "--citation-ablation",
+        action="store_true",
+        help=(
+            "Run the citation ablation experiment: paired claim-level HHEM "
+            "with vs. without the citation instruction, on the production "
+            "Explainer path. Doubles LLM calls vs. a normal run — combine "
+            "with --samples for a dev-lane check. Include --ragas for the "
+            "secondary RAGAS delta."
+        ),
+    )
     return parser.parse_args(argv)
 
 
@@ -132,6 +143,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     from sage.data.query_bank import QueryBankSubsetEmptyError
     from sage.services.faithfulness._runner import (
+        run_citation_ablation,
         run_evaluation,
         run_grounding_delta,
         run_ragas_from_checkpoint,
@@ -151,6 +163,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     try:
         if args.delta:
             run_grounding_delta(cases_path=cases_path)
+        elif args.citation_ablation:
+            run_citation_ablation(
+                cases_path=cases_path,
+                n_samples=args.samples,
+                run_ragas=args.ragas,
+                ragas_samples=args.ragas_samples,
+            )
         else:
             run_evaluation(
                 n_samples=args.samples,

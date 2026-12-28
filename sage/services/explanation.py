@@ -31,6 +31,7 @@ from sage.core import (
     generate_refusal_message,
     verify_citations,
     STRICT_SYSTEM_PROMPT,
+    STRICT_SYSTEM_PROMPT_NO_CITATION,
 )
 
 logger = get_logger(__name__)
@@ -202,6 +203,7 @@ class Explainer:
         query: str,
         product: ProductScore,
         max_evidence: int = 3,
+        require_citations: bool = True,
     ) -> tuple[str, int, list[str], list[str], str]:
         """Build prompt and run initial LLM generation with timing.
 
@@ -209,7 +211,7 @@ class Explainer:
             (explanation, tokens, evidence_texts, evidence_ids, user_prompt).
         """
         system_prompt, user_prompt, evidence_texts, evidence_ids = (
-            build_explanation_prompt(query, product, max_evidence)
+            build_explanation_prompt(query, product, max_evidence, require_citations)
         )
 
         explanation, tokens = self._generate_timed(system_prompt, user_prompt)
@@ -226,6 +228,7 @@ class Explainer:
         enforce_forbidden_phrases: bool = True,
         verify_citations_flag: bool = True,
         max_phrase_retries: int = 1,
+        require_citations: bool = True,
     ) -> ExplanationResult:
         """
         Generate an explanation for a single product recommendation.
@@ -238,6 +241,11 @@ class Explainer:
             enforce_forbidden_phrases: If True, check for and retry on forbidden phrases.
             verify_citations_flag: If True, verify citation IDs match evidence.
             max_phrase_retries: Max regeneration attempts for forbidden phrase violations.
+            require_citations: If False, the prompt drops the "cite as
+                [review_ID]" instruction while keeping the direct-quote and
+                other rules unchanged (see `build_explanation_prompt`). Used
+                by the citation-ablation experiment; production callers
+                should leave this at the default.
 
         Returns:
             ExplanationResult with generated explanation.
@@ -257,7 +265,7 @@ class Explainer:
             return freshness_guardrail_result
 
         explanation, tokens, evidence_texts, evidence_ids, user_prompt = (
-            self._build_and_generate(query, product, max_evidence)
+            self._build_and_generate(query, product, max_evidence, require_citations)
         )
         total_tokens = tokens
 
@@ -265,6 +273,11 @@ class Explainer:
         if enforce_forbidden_phrases:
             phrase_check = check_forbidden_phrases(explanation)
             retries = 0
+            strict_prompt = (
+                STRICT_SYSTEM_PROMPT
+                if require_citations
+                else STRICT_SYSTEM_PROMPT_NO_CITATION
+            )
 
             while phrase_check.has_violations and retries < max_phrase_retries:
                 logger.warning(
@@ -272,9 +285,7 @@ class Explainer:
                     product.product_id,
                     phrase_check.violations,
                 )
-                explanation, tokens = self._generate_timed(
-                    STRICT_SYSTEM_PROMPT, user_prompt
-                )
+                explanation, tokens = self._generate_timed(strict_prompt, user_prompt)
                 total_tokens += tokens
                 phrase_check = check_forbidden_phrases(explanation)
                 retries += 1
