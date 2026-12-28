@@ -37,7 +37,7 @@ Formal evaluation over 423,165 Qdrant points (Amazon Electronics reviews), 227 E
 
 | Metric | Value | Notes |
 |--------|-------|-------|
-| NDCG@10 | 0.134 | 227 ESCI queries; global IDCG; retrieval holdout baseline 0.193 |
+| NDCG@10 | 0.134 | 227 ESCI queries; global IDCG; 668 holdout queries score 0.143 |
 | Hit@10 | 0.308 | — |
 | Recall@10 | 0.209 | — |
 | Claim-level HHEM | 0.939 avg · 97.4% pass | Primary faithfulness instrument; threshold 0.5; 120/120 cases |
@@ -48,7 +48,7 @@ Formal evaluation over 423,165 Qdrant points (Amazon Electronics reviews), 227 E
 
 **Faithfulness:** HHEM is the primary instrument — it runs on every query at serving time (same 0.5 threshold as the runtime gate), covers all 120 cases, and is deterministic. RAGAS is secondary and diagnostic: the 0.759 canonical score reflects retrieval noise (queries where the top chunk describes a competing product), not generation fabrication.
 
-**Retrieval:** NDCG@10 0.134 vs the retrieval holdout baseline 0.193 under the same corpus and formula. The gap is real and is the primary open item for a v2 upgrade (hybrid dense+sparse BM25).
+**Retrieval:** On 668 separate holdout queries (the set used for configuration selection), the deployed configuration scores NDCG@10 0.143 (95% CI 0.124–0.162) under the same formula, consistent with the 0.134 headline. That run used the current index, rebuilt in December. An earlier holdout figure of 0.193 used a since-corrected NDCG normalization that inflates scores, so it is not comparable. Retrieval quality is still the main open item: the system ties a content-kNN baseline built from the same embeddings (0.134), so hybrid dense+sparse (BM25) retrieval and a stronger embedder are the v2 work.
 
 **Semantic cache:** Measured against ESCI relevance labels (4,779 queries, `scripts/cache_false_hits.py`), the original 0.92 similarity threshold cut the top-3 relevant-hit rate from 16.7% to 14.1% (p < 0.001), so the threshold is now 0.96, where the measured change is +0.2 pp with no detectable loss (smallest detectable drop 2.3 pp). The cache key is also scoped by `k`, `explain`, and `min_rating`. The HHEM pass rate above does not cover explanations served from a semantic hit, since those were written for the neighboring query.
 
