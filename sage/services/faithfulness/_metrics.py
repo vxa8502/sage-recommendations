@@ -236,10 +236,24 @@ def compare_hhem_ragas(
     )
 
 
+def _aligned_queries(
+    items: list[tuple[list[str], str]], queries: list[str] | None
+) -> list[str | None]:
+    """Return one query (or None) per item, checking alignment."""
+    if queries is None:
+        return [None] * len(items)
+    if len(queries) != len(items):
+        raise ValueError(
+            f"queries has {len(queries)} entries but items has {len(items)}"
+        )
+    return list(queries)
+
+
 def compute_claim_level_hhem(
     items: list[tuple[list[str], str]],
     threshold: float = HALLUCINATION_THRESHOLD,
     full_explanation_scores: list[float] | None = None,
+    queries: list[str] | None = None,
 ) -> ClaimLevelReport:
     """
     Compute claim-level HHEM evaluation for a batch of explanations.
@@ -252,6 +266,8 @@ def compute_claim_level_hhem(
         threshold: HHEM threshold for pass/fail (default 0.5).
         full_explanation_scores: Optional pre-computed full-explanation scores
             for comparison. If None, will be computed.
+        queries: Optional user query per item, aligned with ``items``. Quotes
+            that only repeat the query are not scored as claims.
 
     Returns:
         ClaimLevelReport with aggregated claim-level statistics.
@@ -264,8 +280,9 @@ def compute_claim_level_hhem(
     explanation_all_pass_count = 0
     explanation_any_fail_count = 0
 
-    for evidence_texts, explanation in items:
-        quotes = extract_quotes(explanation)
+    item_queries = _aligned_queries(items, queries)
+    for (evidence_texts, explanation), query in zip(items, item_queries, strict=True):
+        quotes = extract_quotes(explanation, query=query)
 
         if not quotes:
             continue
@@ -320,6 +337,7 @@ def compute_claim_level_hhem(
 def compute_multi_metric_faithfulness(
     items: list[tuple[list[str], str]],
     threshold: float = HALLUCINATION_THRESHOLD,
+    queries: list[str] | None = None,
 ) -> MultiMetricFaithfulnessReport:
     """
     Compute comprehensive multi-metric faithfulness evaluation.
@@ -332,6 +350,8 @@ def compute_multi_metric_faithfulness(
     Args:
         items: List of (evidence_texts, explanation) tuples.
         threshold: HHEM threshold for pass/fail (default 0.5).
+        queries: Optional user query per item, aligned with ``items``. Quotes
+            that only repeat the query are skipped by both quote metrics.
 
     Returns:
         MultiMetricFaithfulnessReport with all three metrics.
@@ -361,13 +381,15 @@ def compute_multi_metric_faithfulness(
         items,
         threshold,
         full_explanation_scores=full_scores,
+        queries=queries,
     )
 
     # 3. Quote verification (lexical)
     quotes_found = 0
     quotes_total = 0
-    for evidence_texts, explanation in items:
-        vr = verify_explanation(explanation, evidence_texts)
+    item_queries = _aligned_queries(items, queries)
+    for (evidence_texts, explanation), query in zip(items, item_queries, strict=True):
+        vr = verify_explanation(explanation, evidence_texts, query=query)
         quotes_found += vr.quotes_found
         quotes_total += vr.quotes_found + vr.quotes_missing
 

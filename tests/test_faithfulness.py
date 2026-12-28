@@ -370,9 +370,10 @@ def test_run_evaluation_uses_frozen_manifest_reference(monkeypatch, tmp_path):
         provider = "test-provider"
         model = "test-model"
 
-        def generate_explanation(self, _query, product, max_evidence):
+        def generate_explanation(self, query, product, max_evidence):
             assert max_evidence >= 1
             return SimpleNamespace(
+                query=query,
                 explanation="Reviewers praise the vocal clarity.",
                 evidence_texts=[chunk.text for chunk in product.evidence],
                 product_id=product.product_id,
@@ -406,7 +407,7 @@ def test_run_evaluation_uses_frozen_manifest_reference(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(
         "sage.services.faithfulness._metrics.compute_multi_metric_faithfulness",
-        lambda _items: SimpleNamespace(
+        lambda _items, queries=None: SimpleNamespace(
             quotes_found=0,
             quotes_total=0,
             quote_verification_rate=1.0,

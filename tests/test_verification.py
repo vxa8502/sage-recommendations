@@ -4,12 +4,12 @@ from sage.core.verification import (
     check_forbidden_phrases,
     extract_citations,
     extract_quotes,
-    normalize_text,
     verify_citation,
     verify_citations,
     verify_explanation,
     verify_quote_in_evidence,
 )
+from sage.utils import normalize_text
 
 
 class TestExtractQuotes:
@@ -19,10 +19,36 @@ class TestExtractQuotes:
         assert "great sound quality" in quotes
         assert "comfortable fit" in quotes
 
-    def test_extracts_single_quotes(self):
+    def test_single_quotes_are_not_delimiters(self):
         text = "The reviewer noted 'excellent battery life' in their review."
-        quotes = extract_quotes(text)
-        assert "excellent battery life" in quotes
+        assert extract_quotes(text) == []
+
+    def test_apostrophes_do_not_create_quotes(self):
+        text = "It's quiet and doesn't drop calls, \"great range\" too."
+        assert extract_quotes(text) == ["great range"]
+
+    def test_extracts_curly_quotes(self):
+        text = "Reviewers say \u201cbattery lasts all day\u201d."
+        assert extract_quotes(text) == ["battery lasts all day"]
+
+    def test_inch_mark_stays_inside_quote(self):
+        text = (
+            'Reviewers say "great for my 50" tv" [review_1] and '
+            '"the 2.4" display is bright" [review_2].'
+        )
+        assert extract_quotes(text) == [
+            'great for my 50" tv',
+            'the 2.4" display is bright',
+        ]
+
+    def test_quote_ending_in_number_still_closes(self):
+        text = 'One calls it "a solid 5" and another "great sound".'
+        assert extract_quotes(text) == ["a solid 5", "great sound"]
+
+    def test_quoted_query_is_dropped(self):
+        text = 'This may not match your "cordless" query, but "great sound".'
+        assert extract_quotes(text, query="earbuds cordless") == ["great sound"]
+        assert "cordless" in extract_quotes(text)
 
     def test_filters_short_quotes(self):
         text = 'Said "ok" and "this is a longer meaningful quote".'
@@ -97,6 +123,55 @@ class TestVerifyQuoteInEvidence:
         evidence = ["I don't recommend this"]
         result = verify_quote_in_evidence("dont recommend", evidence)
         assert result.found is True
+
+    def test_curly_apostrophe_in_evidence_matches(self):
+        evidence = ["It\u2019s still just as responsive as before."]
+        result = verify_quote_in_evidence("it's still just as responsive", evidence)
+        assert result.found is True
+
+    def test_hyphen_matches_space(self):
+        evidence = ["A heavy duty TV wall mount."]
+        assert verify_quote_in_evidence("heavy-duty tv wall mount", evidence).found
+
+    def test_html_entities_and_tags_ignored(self):
+        evidence = ["Overall &#34;not-fracking-up&#34; has improved.<br />Great."]
+        assert verify_quote_in_evidence("not-fracking-up", evidence).found
+        assert verify_quote_in_evidence("has improved great", evidence).found
+
+    def test_word_boundaries_respected(self):
+        evidence = ["The bass is excellently tuned."]
+        assert not verify_quote_in_evidence("excellent", evidence).found
+
+    def test_ellipsis_allows_omitted_text(self):
+        evidence = ["Great sound, terrible battery, but cheap."]
+        assert verify_quote_in_evidence("great sound... but cheap", evidence).found
+        assert verify_quote_in_evidence("great sound \u2026 but cheap", evidence).found
+
+    def test_ellipsis_segments_must_be_in_order(self):
+        evidence = ["Great sound, terrible battery, but cheap."]
+        assert not verify_quote_in_evidence("but cheap... great sound", evidence).found
+
+    def test_bracketed_insertion_allowed(self):
+        evidence = ["It will rival my Dell U3011."]
+        assert verify_quote_in_evidence("rival[s] my Dell U3011", evidence).found
+
+    def test_omitted_words_without_ellipsis_rejected(self):
+        evidence = ["Great sound, terrible battery, but cheap."]
+        assert not verify_quote_in_evidence("great sound but cheap", evidence).found
+
+    def test_altered_tail_rejected(self):
+        evidence = ["The battery lasts all day and charges fast."]
+        quote = "the battery lasts all day and never dies"
+        assert not verify_quote_in_evidence(quote, evidence).found
+
+    def test_typo_correction_rejected(self):
+        evidence = ["This batttery lasted less than 2 years."]
+        quote = "this battery lasted less than 2 years"
+        assert not verify_quote_in_evidence(quote, evidence).found
+
+    def test_segments_must_come_from_one_evidence_text(self):
+        evidence = ["Great sound overall.", "But cheap plastic."]
+        assert not verify_quote_in_evidence("great sound... but cheap", evidence).found
 
 
 class TestVerifyExplanation:

@@ -175,7 +175,9 @@ def run_evaluation(
     from sage.services.faithfulness._metrics import compute_multi_metric_faithfulness
 
     multi_items = [(expl.evidence_texts, expl.explanation) for expl in all_explanations]
-    multi_report = compute_multi_metric_faithfulness(multi_items)
+    multi_report = compute_multi_metric_faithfulness(
+        multi_items, queries=[expl.query for expl in all_explanations]
+    )
 
     logger.info(
         "Quote verification: %d/%d (%.1f%%)",

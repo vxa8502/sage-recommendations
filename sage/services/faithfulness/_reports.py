@@ -58,7 +58,8 @@ def _build_query_slice_metrics(
         slice_explanations = [explanations[index] for index in indices]
         slice_hhem_results = [hhem_results[index] for index in indices]
         slice_multi_report = compute_multi_metric_faithfulness(
-            [(expl.evidence_texts, expl.explanation) for expl in slice_explanations]
+            [(expl.evidence_texts, expl.explanation) for expl in slice_explanations],
+            queries=[expl.query for expl in slice_explanations],
         )
         hhem_scores = [result.score for result in slice_hhem_results]
         hallucinated = sum(1 for result in slice_hhem_results if result.is_hallucinated)

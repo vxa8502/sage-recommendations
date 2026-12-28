@@ -10,7 +10,9 @@ Used to catch hallucinations where LLM fabricates quotes or cites
 non-existent review IDs.
 """
 
+import html
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from sage.config import CITATION_PREFIX
@@ -20,7 +22,6 @@ from sage.core.models import (
     QuoteVerification,
     VerificationResult,
 )
-from sage.utils import normalize_text
 
 
 # Forbidden phrases that violate prompt constraints.
@@ -78,72 +79,123 @@ def check_forbidden_phrases(explanation: str) -> ForbiddenPhraseResult:
     )
 
 
-def extract_quotes(text: str, min_length: int = 4) -> list[str]:
+# A straight double quote right after a digit and before a word is an inch
+# mark ("my 50" tv", "the 2.4" display"), not a quote delimiter. Connector
+# words are excluded so a quote that ends in a number ("rated 5" and ...)
+# still closes.
+_INCH_MARK = re.compile(
+    r'(?<=\d)"(?=\s*(?!(?:and|or|but|with|while|however|which|that|from|to|in|on|for|as)\b)[a-z])'
+)
+_INCH_PLACEHOLDER = "\u2033"  # double prime, restored to '"' after extraction
+
+_QUOTE_PATTERNS = (
+    re.compile(r'"([^"]+)"'),  # straight double quotes
+    re.compile(r"\u201c([^\u201c\u201d]+)\u201d"),  # curly double quotes
+)
+
+# Marks inside a quote that stand for omitted or inserted text.
+_QUOTE_GAP = re.compile(r"\.\.\.|\u2026|\[[^\]]*\]")
+
+_APOSTROPHES = "'\u2018\u2019\u02bc"
+_HTML_TAG = re.compile(r"<[^>]+>")
+
+
+def _normalize_for_match(text: str) -> str:
+    """Normalize text for quote matching.
+
+    Unescapes HTML entities and strips tags, folds Unicode compatibility
+    forms, lowercases, deletes apostrophes (so "don't" == "dont"), and turns
+    every other punctuation or symbol character into a space (so
+    "heavy-duty" == "heavy duty").
+    """
+    text = _HTML_TAG.sub(" ", html.unescape(text))
+    text = unicodedata.normalize("NFKC", text).lower()
+    chars = []
+    for ch in text:
+        if ch in _APOSTROPHES:
+            continue
+        chars.append(" " if unicodedata.category(ch)[0] in "PS" else ch)
+    return " ".join("".join(chars).split())
+
+
+def extract_quotes(
+    text: str, min_length: int = 4, query: str | None = None
+) -> list[str]:
     """
     Extract quoted text from an explanation.
 
-    Finds text between quotation marks (both regular and curly quotes).
-    Filters out very short quotes which are likely not substantive claims.
+    Finds text between straight or curly double quotes. Single quotes are
+    not delimiters, since they collide with apostrophes. Inch marks after
+    digits are not treated as delimiters. Short quotes, and quotes that
+    only repeat the user's query, are dropped.
 
     Args:
         text: The explanation text to extract quotes from.
         min_length: Minimum quote length to include (default: 4 chars).
+        query: The user's query. Quotes that only repeat it (or part of it)
+            are not claims about the product and are dropped.
 
     Returns:
         List of unique quoted strings found in the text.
     """
-    patterns = [
-        r'"([^"]+)"',  # Regular double quotes
-        r'"([^"]+)"',  # Curly double quotes
-        r"'([^']+)'",  # Single quotes
-    ]
-
+    protected = _INCH_MARK.sub(_INCH_PLACEHOLDER, text)
     quotes = []
-    for pattern in patterns:
-        matches = re.findall(pattern, text)
-        quotes.extend(matches)
+    for pattern in _QUOTE_PATTERNS:
+        quotes.extend(pattern.findall(protected))
 
-    # Filter short quotes and deduplicate
-    quotes = [q.strip() for q in quotes if len(q.strip()) >= min_length]
+    quotes = [q.replace(_INCH_PLACEHOLDER, '"').strip() for q in quotes]
+    quotes = [q for q in quotes if len(q) >= min_length]
+
+    if query:
+        query_norm = f" {_normalize_for_match(query)} "
+        quotes = [q for q in quotes if f" {_normalize_for_match(q)} " not in query_norm]
+
     return list(dict.fromkeys(quotes))  # Preserve order, remove duplicates
+
+
+def _segments_in_order(segments: list[str], evidence_norm: str) -> bool:
+    """True if every segment appears, on word boundaries, in order."""
+    padded = f" {evidence_norm} "
+    pos = 0
+    for segment in segments:
+        idx = padded.find(f" {segment} ", pos)
+        if idx < 0:
+            return False
+        pos = idx + len(segment) + 1
+    return True
 
 
 def verify_quote_in_evidence(
     quote: str,
     evidence_texts: list[str],
-    prefix_ratio: float = 0.8,
 ) -> QuoteVerification:
     """
-    Verify a quote exists in the evidence.
+    Verify a quote exists verbatim in one evidence text.
 
-    Uses exact substring matching first, then falls back to partial
-    matching for truncated quotes (common pattern: "quote...").
+    Matching ignores case, punctuation, apostrophes and HTML markup, and
+    respects word boundaries. A quote may mark omitted text with an
+    ellipsis ("..." or "\u2026") or an editorial insertion with brackets
+    ("rival[s]"); each remaining segment must then appear in the same
+    evidence text, in order. Nothing else is allowed to differ.
 
     Args:
         quote: The quoted text to verify.
         evidence_texts: List of evidence texts to search.
-        prefix_ratio: Minimum word overlap for partial match (0-1).
 
     Returns:
         QuoteVerification with found status and source.
     """
-    quote_norm = normalize_text(quote)
+    segments = [
+        seg
+        for seg in (_normalize_for_match(part) for part in _QUOTE_GAP.split(quote))
+        if seg
+    ]
+    if not segments:
+        return QuoteVerification(quote=quote, found=False)
 
     for evidence in evidence_texts:
-        evidence_norm = normalize_text(evidence)
-
-        # Exact substring match (case-insensitive)
-        if quote_norm in evidence_norm:
+        if _segments_in_order(segments, _normalize_for_match(evidence)):
             return QuoteVerification(quote=quote, found=True, source_text=evidence)
-
-        # Partial match for truncated quotes
-        quote_words = quote_norm.split()
-        if len(quote_words) >= 3:
-            # Check if first N words appear in evidence
-            n_words = max(3, int(len(quote_words) * prefix_ratio))
-            partial = " ".join(quote_words[:n_words])
-            if partial in evidence_norm:
-                return QuoteVerification(quote=quote, found=True, source_text=evidence)
 
     return QuoteVerification(quote=quote, found=False)
 
@@ -151,6 +203,7 @@ def verify_quote_in_evidence(
 def verify_explanation(
     explanation: str,
     evidence_texts: list[str],
+    query: str | None = None,
 ) -> VerificationResult:
     """
     Verify all quoted claims in an explanation against evidence.
@@ -161,11 +214,12 @@ def verify_explanation(
     Args:
         explanation: The generated explanation to verify.
         evidence_texts: The evidence texts used to generate it.
+        query: The user's query, so quotes that only repeat it are skipped.
 
     Returns:
         VerificationResult with overall status and per-quote details.
     """
-    quotes = extract_quotes(explanation)
+    quotes = extract_quotes(explanation, query=query)
 
     if not quotes:
         # No quotes to verify
