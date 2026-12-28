@@ -40,13 +40,14 @@ Formal evaluation over 423,165 Qdrant points (Amazon Electronics reviews), 227 E
 | NDCG@10 | 0.134 | 227 ESCI queries; global IDCG; 668 holdout queries score 0.143 |
 | Hit@10 | 0.308 | — |
 | Recall@10 | 0.209 | — |
-| Claim-level HHEM | 0.939 avg · 97.4% pass | Primary faithfulness instrument; threshold 0.5; 120/120 cases |
-| RAGAS faithfulness | 0.759 ± 0.364 | Canonical n=120; secondary diagnostic |
+| Claim-level HHEM | 0.954 avg · 99.1% pass | Primary faithfulness instrument; threshold 0.5; 120/120 cases |
+| Verbatim quotes | 96.0% | 405/422 quotes found word for word in the review evidence |
+| RAGAS faithfulness | 0.759 ± 0.364 | n=120; secondary diagnostic; earlier generation run |
 | Cache-hit P99 latency (server) | 53 ms semantic · 46 ms exact | HF Space, n=100 per phase |
 | Full-pipeline P99 latency (server) | 4,352 ms | Misses < 500 ms target ✗; cache miss with explanation; p50 2,801 ms; same run |
-| Refusal rate | ~10% | Low-evidence queries; by design |
+| Refusal rate | 11.7% | Low-evidence queries; by design; same 120 cases |
 
-**Faithfulness:** HHEM is the primary instrument — it runs on every query at serving time (same 0.5 threshold as the runtime gate), covers all 120 cases, and is deterministic. RAGAS is secondary and diagnostic: the 0.759 canonical score reflects retrieval noise (queries where the top chunk describes a competing product), not generation fabrication.
+**Faithfulness:** HHEM is the primary instrument — it runs on every query at serving time (same 0.5 threshold as the runtime gate), covers all 120 cases, and is deterministic. Quotes count as verbatim only if they match one review word for word, ignoring case and punctuation; an ellipsis or a bracketed insertion may mark an edit. In a hand review of the flagged quotes from a separate 240-explanation run, the misses were silent typo fixes ("batttery" quoted as "battery") and small word changes, and none changed what the reviewer said. RAGAS is secondary and diagnostic: the 0.759 canonical score reflects retrieval noise (queries where the top chunk describes a competing product), not generation fabrication.
 
 **Retrieval:** On 668 separate holdout queries (the set used for configuration selection), the deployed configuration scores NDCG@10 0.143 (95% CI 0.124–0.162) under the same formula, consistent with the 0.134 headline. That run used the current index, rebuilt in December. An earlier holdout figure of 0.193 used a since-corrected NDCG normalization that inflates scores, so it is not comparable. Retrieval quality is still the main open item: the system ties a content-kNN baseline built from the same embeddings (0.134), so hybrid dense+sparse (BM25) retrieval and a stronger embedder are the v2 work.
 
