@@ -113,40 +113,27 @@ cp .env.example .env   # Add QDRANT_URL, QDRANT_API_KEY, and ANTHROPIC_API_KEY
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev,pipeline,api,anthropic]"
-sage health
-sage qdrant status
-sage data build        # embed and index reviews into Qdrant
-sage serve
+python scripts/pipeline.py           # embed and index reviews into Qdrant
+python scripts/qdrant_status.py      # check the collection and corpus anchor
+python -m sage.api.run --port 8000
 ```
 
-**Full pipeline** (data staging + experiments + evaluation):
-```bash
-sage stage data all                  # index corpus and build query bank
-sage stage experiments all           # retrieval and gate calibration
-sage stage experiments finalize \
-  --decision baseline-retained \
-  --retrieval-decision baseline-retained \
-  --with-boundary                    # freeze explanation cases
-sage eval run                        # canonical evaluation
-sage eval summary                    # print saved results
-```
-
-**CLI:** `sage --help` · `make help`
-
-**Clean restart:** `sage reset artifacts` clears evaluation outputs. `sage reset stage0` returns `data/` to the scaffold state (add `--dry-run` first for a preview).
+**Checks:** `make ci` runs lint, type checks and tests. `make help` lists the other targets.
 
 ---
 
 ## Evaluation
 
 ```bash
-sage eval dev        # sampled dev-lane run (fast)
-sage eval run        # full canonical evaluation
-sage eval summary    # print the latest saved snapshot
-sage eval boundary   # refusal / clarification guardrail benchmark
+python scripts/evaluation.py --baselines          # NDCG / Hit / Recall / MRR vs baselines
+python scripts/faithfulness.py --samples all      # claim-level HHEM over the frozen cases
+python scripts/faithfulness.py --ragas            # RAGAS faithfulness (secondary)
+python scripts/evaluate_boundary_behavior.py      # refusal / clarification guardrail benchmark
+python scripts/load_test.py --requests 100 --save # latency against a running API
+python scripts/cache_false_hits.py <out_dir>      # semantic-cache relevance loss by threshold
 ```
 
-The repo does not ship a pre-built metric snapshot. The first `sage eval run` after a successful corpus indexing and calibration run becomes the baseline for the working cycle. `sage eval run` enforces a promotion gate and exits non-zero if the run is below threshold, incomplete, or sampled — preventing a dev-lane result from silently becoming the canonical headline.
+These scripts read frozen inputs from `data/` (the ESCI-graded retrieval queries, the 120 explanation cases, and the corpus anchor), which are not included in the repo.
 
 ---
 

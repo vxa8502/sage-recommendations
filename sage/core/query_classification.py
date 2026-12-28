@@ -1,4 +1,4 @@
-"""Lightweight query-slice tagging for Sofia-lite experiment guardrails.
+"""Lightweight query-slice tagging for experiment guardrails.
 
 These slices are intentionally simple, transparent heuristics for slightly
 riskier query shapes. Most consumers use them for report-only breakdowns; the
@@ -121,7 +121,7 @@ def is_recency_sensitive_query(text: str) -> bool:
 
 
 def classify_query_slices(text: str) -> tuple[str, ...]:
-    """Assign zero or more transparent Sofia-lite query-slice tags."""
+    """Assign zero or more transparent query-slice tags."""
     normalized = _normalize_query(text)
     return tuple(
         definition.name

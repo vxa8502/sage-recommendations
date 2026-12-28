@@ -19,9 +19,6 @@ dependencies = [
     "tenacity>=8.2.0",
 ]
 
-[project.scripts]
-sage = "sage.cli:main"
-
 [project.optional-dependencies]
 anthropic = ["anthropic>=0.18.0"]
 openai = ["openai>=1.12.0"]

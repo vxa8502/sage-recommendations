@@ -1,8 +1,8 @@
 """
 Sage package metadata and convenience exports.
 
-The package init stays intentionally lightweight so entrypoints like
-`python -m sage.cli --help` do not eagerly import the full application stack.
+The package init stays intentionally lightweight so importing
+`sage` does not eagerly import the full application stack.
 Public convenience imports are resolved lazily via ``__getattr__``.
 """
 

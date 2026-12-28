@@ -37,7 +37,7 @@ def _build_query_slice_metrics(
     *,
     reference_timestamp_ms: int,
 ) -> dict[str, object]:
-    """Compute narrow, report-only metrics for Sofia-lite query slices."""
+    """Compute narrow, report-only metrics for query slices."""
     from sage.services.faithfulness._metrics import (
         compute_multi_metric_faithfulness,
         is_refusal,

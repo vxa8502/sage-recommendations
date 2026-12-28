@@ -1,4 +1,4 @@
-"""Tests for Sofia-style evidence guardrail metrics."""
+"""Tests for evidence guardrail metrics."""
 
 import pytest
 

@@ -113,7 +113,9 @@ async def _lifespan(app: FastAPI):
         if collection_exists(app.state.qdrant):
             logger.info("Qdrant collection verified")
         else:
-            logger.warning("Qdrant collection not found -- run 'sage data build' first")
+            logger.warning(
+                "Qdrant collection not found -- run scripts/pipeline.py first"
+            )
     except Exception:
         logger.warning("Qdrant unreachable at startup -- will retry on requests")
 

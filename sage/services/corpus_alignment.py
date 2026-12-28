@@ -273,7 +273,7 @@ def assert_corpus_alignment(
     if require_remote_anchor and remote_anchor is None:
         raise CorpusAlignmentError(
             f"No remote corpus anchor is stamped for {collection_name!r} in "
-            f"{metadata_collection_name!r}. Run `sage qdrant stamp-anchor` after "
+            f"{metadata_collection_name!r}. Run `python scripts/qdrant_status.py --stamp-anchor` after "
             "verifying the cluster contains the staged corpus."
         )
 

@@ -1,4 +1,4 @@
-"""Shared evidence-trust guardrail metrics for Sofia-style reporting."""
+"""Shared evidence-trust guardrail metrics for freshness reporting."""
 
 from __future__ import annotations
 
