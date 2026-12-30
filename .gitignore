@@ -18,10 +18,7 @@ __pycache__/
 # Timestamped EDA stats (keep only *_latest.json)
 /data/eda_stats_20*.json
 
-# Eval results - ignore generated artifacts, track only curated files
-!/data/eval_results/
-/data/eval_results/*_20*.json
-/data/eval_results/*_latest.json
+# Eval results: data/.gitignore lists the tracked files
 
 # Assets (PNGs break HF deployment - hosted on assets-only branch)
 assets/

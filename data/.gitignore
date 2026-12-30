@@ -11,3 +11,12 @@
 !query_bank/sources/
 !query_bank/sources/README.md
 !query_bank/sources/*.jsonl
+
+# Result files behind the metrics in the README
+!eval_results/eval_natural_queries_20260625_151547_302741.json
+!eval_results/eval_natural_queries_latest.json
+!eval_results/faithfulness_20261228_115904_123338.json
+!eval_results/faithfulness_latest.json
+!eval_results/ragas_only_20260625_091228_498657.json
+!eval_results/ragas_only_latest.json
+!eval_results/retrieval_holdout_global_idcg_20261228.json

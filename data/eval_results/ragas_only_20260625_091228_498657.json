@@ -1,0 +1,851 @@
+{
+  "faithfulness_mean": 0.7590007215007215,
+  "faithfulness_std": 0.36399687081479726,
+  "n_samples": 120,
+  "n_passing": 73,
+  "pass_rate": 0.6083333333333333,
+  "target": 0.85,
+  "source_checkpoint": "data/eval_results/ragas_checkpoint.json",
+  "per_case": [
+    {
+      "case_id": "fc_00001_qb_00069",
+      "query": "12 v cable",
+      "product_id": "B015GBIN4M",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00002_qb_00100",
+      "query": "16 ethernet switch",
+      "product_id": "B0092KZBCQ",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00003_qb_00168",
+      "query": "3.5mm fm antenna",
+      "product_id": "B00DHHOZBI",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00007_qb_00260",
+      "query": "50 inch wall mount",
+      "product_id": "B01KBEOL5E",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00009_qb_00460",
+      "query": "airpods accessories",
+      "product_id": "B07DHCZ1TR",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00010_qb_00503",
+      "query": "alexa l",
+      "product_id": "B01K8B8YA8",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00011_qb_00510",
+      "query": "alienware monitor",
+      "product_id": "B0827FJWP8",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00012_qb_00545",
+      "query": "amazon echo dot",
+      "product_id": "B01K8B8YA8",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00013_qb_00553",
+      "query": "amazon fire tablet charger cord",
+      "product_id": "B0819TSMP2",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00014_qb_00578",
+      "query": "amd fx processor",
+      "product_id": "B017DYMMKG",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00015_qb_00598",
+      "query": "anker charget iphone 8 plus",
+      "product_id": "B0C1FRBK4K",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00016_qb_00623",
+      "query": "apc battery for be350g",
+      "product_id": "B0089LR8E8",
+      "score": 0.75,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00017_qb_00680",
+      "query": "apple ipad wi-fi, 32gb - space gray latest model",
+      "product_id": "B01D3NY9D4",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00018_qb_00692",
+      "query": "apple pen",
+      "product_id": "B0BJPSZ739",
+      "score": 0.8888888888888888,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00019_qb_00714",
+      "query": "apple usb audio adapter with 3.5mm speaker/headphone",
+      "product_id": "B01LXJFMGF",
+      "score": 0.8333333333333334,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00020_qb_00727",
+      "query": "apple watch case 38mm",
+      "product_id": "B08HGHSZ8N",
+      "score": 0.6,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00021_qb_00787",
+      "query": "asus full hd laptop",
+      "product_id": "B011KFQASE",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00023_qb_00817",
+      "query": "august smart lock pro 3rd generation",
+      "product_id": "B082L3TZVK",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00024_qb_00831",
+      "query": "av multi out to hdmi cable",
+      "product_id": "B07532HKWG",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00025_qb_00835",
+      "query": "b450 tomahawk max",
+      "product_id": "B007PPYXOC",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00026_qb_00856",
+      "query": "basic wiring circuit kit kids",
+      "product_id": "B01D8KOZF4",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00027_qb_00891",
+      "query": "best outdoor running headphones",
+      "product_id": "B00P89AVRU",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00028_qb_01023",
+      "query": "boost mobile hotspot",
+      "product_id": "B00HCNHH2W",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00029_qb_01044",
+      "query": "bose sound bar",
+      "product_id": "B012B7S46Q",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00030_qb_01049",
+      "query": "bose soundbar",
+      "product_id": "B01FNAFLZA",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00031_qb_01054",
+      "query": "bose speaker bluetooth",
+      "product_id": "B01AS57B0I",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00032_qb_01062",
+      "query": "boya by-pm700sp",
+      "product_id": "B011WESR1G",
+      "score": 0.6666666666666666,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00033_qb_01095",
+      "query": "cable flex ties",
+      "product_id": "B09TWVB2TH",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00034_qb_01145",
+      "query": "canon 6d battery grip",
+      "product_id": "B07MS1LV74",
+      "score": 0.6666666666666666,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00035_qb_01151",
+      "query": "canon cord",
+      "product_id": "B0159S669G",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00036_qb_01212",
+      "query": "cassette adapter for iphone",
+      "product_id": "B00XIXD5IU",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00037_qb_01215",
+      "query": "cat collar with gps tracking",
+      "product_id": "B09S1FJ49C",
+      "score": 0.875,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00039_qb_01256",
+      "query": "charger for fitbit versa 2",
+      "product_id": "B07ZR378LK",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00040_qb_01306",
+      "query": "coax with bnc connector",
+      "product_id": "B002A6CWCQ",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00041_qb_01308",
+      "query": "coaxial cable 9 feet",
+      "product_id": "B06W2PMP6C",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00042_qb_01315",
+      "query": "colorful otterbox for iphone 6s plus",
+      "product_id": "B00N1X2UC4",
+      "score": 0.75,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00043_qb_01382",
+      "query": "cordless iphone earbuds",
+      "product_id": "B01M0GB8CC",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00044_qb_01383",
+      "query": "corner curved tv wall mount 65 inch",
+      "product_id": "B06XZ6HZV6",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00045_qb_01426",
+      "query": "dash camera",
+      "product_id": "B00OTZWJE2",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00046_qb_01428",
+      "query": "dash phone mount bag",
+      "product_id": "B084LS3RQJ",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00047_qb_01434",
+      "query": "dc 5v charger",
+      "product_id": "B01ID90K4A",
+      "score": 0.75,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00048_qb_01508",
+      "query": "dolby vision 4k projector",
+      "product_id": "B084HC99VY",
+      "score": 0.8,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00049_qb_01539",
+      "query": "dslr tripod",
+      "product_id": "B005ZDLD6M",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00051_qb_01576",
+      "query": "earbud headphones",
+      "product_id": "B09CGNCT44",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00052_qb_01583",
+      "query": "earbuds cordless",
+      "product_id": "B07S764D9V",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00053_qb_01599",
+      "query": "earphones for tv listening wireless",
+      "product_id": "B000MUQ8P4",
+      "score": 0.875,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00054_qb_01687",
+      "query": "ethernet connector",
+      "product_id": "B001W2ENX0",
+      "score": 0.75,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00056_qb_01758",
+      "query": "fire hd 8 case",
+      "product_id": "B0719KZW4L",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00058_qb_01862",
+      "query": "fujifilm instax mini film",
+      "product_id": "B014TUZ92U",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00059_qb_01874",
+      "query": "galaxy 10 charger cable",
+      "product_id": "B07B9S451G",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00060_qb_01996",
+      "query": "gopro 8 black",
+      "product_id": "B08L4VBZ7Y",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00061_qb_02084",
+      "query": "hdmi kvm",
+      "product_id": "B0BPX2S4KC",
+      "score": 0.8888888888888888,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00063_qb_02148",
+      "query": "hf radios",
+      "product_id": "B00ESUOMFW",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00065_qb_02161",
+      "query": "holy high wireless bluetooth earbuds",
+      "product_id": "B0797CHKDJ",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00066_qb_02181",
+      "query": "hommie smart watch",
+      "product_id": "B07M87KRKR",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00068_qb_02257",
+      "query": "insight compact disc cleaner",
+      "product_id": "B071DWG4C8",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00069_qb_02280",
+      "query": "internet router boosters for the house",
+      "product_id": "B0107NIB4G",
+      "score": 0.6666666666666666,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00070_qb_02310",
+      "query": "ipad air",
+      "product_id": "B08N6T81FB",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00071_qb_02342",
+      "query": "ipad mini 4 case",
+      "product_id": "B01H8SKNQM",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00072_qb_02364",
+      "query": "ipad pro screen protector 11",
+      "product_id": "B0BZSLN6W7",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00073_qb_02397",
+      "query": "iphone 7 case blackotterbox",
+      "product_id": "B07XCGYYVF",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00075_qb_02474",
+      "query": "iphone6 otterbox case",
+      "product_id": "B00NF2J6ZK",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00076_qb_02487",
+      "query": "iqbuds boost",
+      "product_id": "B072HFCC2S",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00077_qb_02526",
+      "query": "jumbo eyeglass microfiber cloth",
+      "product_id": "B075DLL9MK",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00081_qb_02580",
+      "query": "kindle fire with trade in",
+      "product_id": "B0086829D4",
+      "score": 0.5,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00082_qb_02585",
+      "query": "kindle without ads",
+      "product_id": "B00OQVZDJM",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00083_qb_02618",
+      "query": "laptop computer ssd",
+      "product_id": "B00OAJ412U",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00084_qb_02626",
+      "query": "laptop not chromebook",
+      "product_id": "B01FX0P13C",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00085_qb_02720",
+      "query": "lightning cable 3 inches",
+      "product_id": "B0C1FRBK4K",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00086_qb_02746",
+      "query": "logitech",
+      "product_id": "B002HWRJBM",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00087_qb_02750",
+      "query": "logitech c922 pro stream",
+      "product_id": "B006JH8T3S",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00088_qb_02786",
+      "query": "long webcam stand",
+      "product_id": "B07X2J15G1",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00089_qb_02797",
+      "query": "lumicube 2.0",
+      "product_id": "B00NQ9OQU2",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00090_qb_02853",
+      "query": "magsafe 2 power adapter 45w model md592lla",
+      "product_id": "B008ALAAV0",
+      "score": 0.5,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00091_qb_02909",
+      "query": "microscope skin camera",
+      "product_id": "B00XNYXQHE",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00092_qb_02954",
+      "query": "modem router combo xfinity",
+      "product_id": "B09Y986Q2K",
+      "score": 0.8888888888888888,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00093_qb_02967",
+      "query": "monitor cord to usb adapter",
+      "product_id": "B09DVHKL3C",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00094_qb_02994",
+      "query": "motorcycle helmet earphone",
+      "product_id": "B07P14PZTP",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00095_qb_02997",
+      "query": "mouse for laptop",
+      "product_id": "B006MCDUZM",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00096_qb_03012",
+      "query": "multi charging cable",
+      "product_id": "B07W4MGFS6",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00099_qb_03066",
+      "query": "new ipad",
+      "product_id": "B00CB7T52O",
+      "score": 0.5,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00100_qb_03076",
+      "query": "nightowl camera cables",
+      "product_id": "B01D4FUEZ8",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00101_qb_03095",
+      "query": "noctua 120mm fan",
+      "product_id": "B09FH32GQ7",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00102_qb_03098",
+      "query": "noctua nh d14",
+      "product_id": "B07Y87YHRH",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00103_qb_03120",
+      "query": "nvr coax",
+      "product_id": "B082KHKG89",
+      "score": 0.6,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00104_qb_03171",
+      "query": "outdoor hd antenna 100 mile range",
+      "product_id": "B00INHG5QA",
+      "score": 0.25,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00105_qb_03178",
+      "query": "outerbox",
+      "product_id": "B00M0X1VPS",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00106_qb_03194",
+      "query": "panasonic full frame camera",
+      "product_id": "B005HQ50SO",
+      "score": 0.2,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00107_qb_03199",
+      "query": "paperfeel ipad screen protector 10.2",
+      "product_id": "B07XXZ2MMV",
+      "score": 0.08333333333333333,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00108_qb_03209",
+      "query": "pc case mid tower",
+      "product_id": "B000GQMHBI",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00109_qb_03407",
+      "query": "ps4 monitors gaming",
+      "product_id": "B0BNX9QVXZ",
+      "score": 0.8,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00110_qb_03454",
+      "query": "rebel without a green card",
+      "product_id": "B0C678Z6KG",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00111_qb_03477",
+      "query": "refurbished samsung smart tv",
+      "product_id": "B010O0CBHU",
+      "score": 0.7142857142857143,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00112_qb_03496",
+      "query": "retevis 15 headset",
+      "product_id": "B0BS1615YC",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00113_qb_03536",
+      "query": "ring video doorbell 2 pro",
+      "product_id": "B08WR5HPGX",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00114_qb_03540",
+      "query": "ring wireless doorbell",
+      "product_id": "B00N2ZDXW2",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00115_qb_03544",
+      "query": "rj11 to rj45 converter",
+      "product_id": "B078HBPNM8",
+      "score": 0.7142857142857143,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00116_qb_03555",
+      "query": "roku",
+      "product_id": "B075X8471B",
+      "score": 0.4444444444444444,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00117_qb_03560",
+      "query": "roku express",
+      "product_id": "B01LXJA5JD",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00118_qb_03663",
+      "query": "samsung galaxy s8 plus",
+      "product_id": "B07GKN6H2F",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00119_qb_03678",
+      "query": "samsung google chrome notebook charger cord",
+      "product_id": "B07SMNZK8H",
+      "score": 0.8,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00120_qb_03693",
+      "query": "samsung s6 screen protector",
+      "product_id": "B00R4IN4F4",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00122_qb_03816",
+      "query": "slarm window sensor",
+      "product_id": "B00ESVCRJO",
+      "score": 0.8888888888888888,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00123_qb_03873",
+      "query": "smartthings hub",
+      "product_id": "B07FJGGWJL",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00124_qb_03942",
+      "query": "sony youtube camera",
+      "product_id": "B00328HR76",
+      "score": 0.75,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00125_qb_03962",
+      "query": "southwire surge guard rv power protection 50 amp",
+      "product_id": "B01IWAR2OQ",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00126_qb_03989",
+      "query": "spy gear for adults",
+      "product_id": "B09XZP1TWM",
+      "score": 0.6666666666666666,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00127_qb_04006",
+      "query": "stand for computer monitor",
+      "product_id": "B0006HVM5E",
+      "score": 0.8333333333333334,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00128_qb_04035",
+      "query": "subwoofer denon",
+      "product_id": "B07S96PTBD",
+      "score": 0.8,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00130_qb_04063",
+      "query": "surround sound receivers",
+      "product_id": "B01MQHCN8R",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00132_qb_04177",
+      "query": "travel monitor",
+      "product_id": "B0BNX9QVXZ",
+      "score": 0.9,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00133_qb_04209",
+      "query": "tv for cars",
+      "product_id": "B00PFQPX5Q",
+      "score": 0.8333333333333334,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00134_qb_04211",
+      "query": "tv hearing aid devices wireless",
+      "product_id": "B00WUWUV3C",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00135_qb_04250",
+      "query": "tv wire hide kit",
+      "product_id": "B010FMNBSU",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00136_qb_04260",
+      "query": "tws wireless earbuds",
+      "product_id": "B07S7D8Y2L",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00138_qb_04431",
+      "query": "usb wireless adapter",
+      "product_id": "B0756YCTY3",
+      "score": 1.0,
+      "meets_target": true
+    },
+    {
+      "case_id": "fc_00140_qb_04531",
+      "query": "wall outlet surge protector",
+      "product_id": "B0BB6TYK7V",
+      "score": 0.8333333333333334,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00141_qb_04555",
+      "query": "wd passport case",
+      "product_id": "B004VRMXZI",
+      "score": 0.8181818181818182,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00142_qb_04598",
+      "query": "wifi routers for wireless internet",
+      "product_id": "B00L4HWY3E",
+      "score": 0.0,
+      "meets_target": false
+    },
+    {
+      "case_id": "fc_00143_qb_04670",
+      "query": "wireless microphone headset",
+      "product_id": "B007ZZ6OW6",
+      "score": 1.0,
+      "meets_target": true
+    }
+  ]
+}
